@@ -7,10 +7,13 @@ test("home page smoke test", async ({ page }) => {
   await expect(
     page.getByText("Connecting, Learning, and Growing Together in the Heart of America")
   ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Announcements" })).toBeVisible();
+  // The top section (Next Event / Announcements) is intentionally not asserted:
+  // it renders only when the live Meetup feed has events or an announcement is
+  // unexpired, and either input can be absent with no code change (the feed
+  // fetch fails soft to empty; announcements expire by date). The hide-after
+  // mechanism keeps deterministic coverage in the 2038-clock test below.
   await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Announcements" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /See all events on Meetup/i })).toBeVisible();
   await expect(page.locator('iframe[src*="youtube.com"]')).toBeAttached();
 
   const currentSponsors = page
