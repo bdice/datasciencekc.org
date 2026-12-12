@@ -7,10 +7,18 @@ test("home page smoke test", async ({ page }) => {
   await expect(
     page.getByText("Connecting, Learning, and Growing Together in the Heart of America")
   ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Announcements" })).toBeVisible();
+  // The top section renders only when the live Meetup feed has upcoming events
+  // and/or an unexpired announcement exists. Both inputs change without repo
+  // edits, so assert the contract - at least one box - not one fixed state.
+  const nextEventHeading = page.getByRole("heading", { level: 2, name: "Next Event" });
+  const announcementsHeading = page.getByRole("heading", { level: 2, name: "Announcements" });
+  await expect(nextEventHeading.or(announcementsHeading).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Announcements" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /See all events on Meetup/i })).toBeVisible();
+  // The Meetup CTA lives inside the Next Event box; assert it when that box renders.
+  if (await nextEventHeading.isVisible()) {
+    await expect(page.getByRole("link", { name: /See all events on Meetup/i })).toBeVisible();
+  }
   await expect(page.locator('iframe[src*="youtube.com"]')).toBeAttached();
 
   const currentSponsors = page
