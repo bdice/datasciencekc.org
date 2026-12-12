@@ -7,18 +7,13 @@ test("home page smoke test", async ({ page }) => {
   await expect(
     page.getByText("Connecting, Learning, and Growing Together in the Heart of America")
   ).toBeVisible();
-  // The top section renders only when the live Meetup feed has upcoming events
-  // and/or an unexpired announcement exists. Both inputs change without repo
-  // edits, so assert the contract - at least one box - not one fixed state.
-  const nextEventHeading = page.getByRole("heading", { level: 2, name: "Next Event" });
-  const announcementsHeading = page.getByRole("heading", { level: 2, name: "Announcements" });
-  await expect(nextEventHeading.or(announcementsHeading).first()).toBeVisible();
+  // The top section (Next Event / Announcements) is intentionally not asserted:
+  // it renders only when the live Meetup feed has events or an announcement is
+  // unexpired, and either input can be absent with no code change (the feed
+  // fetch fails soft to empty; announcements expire by date). The hide-after
+  // mechanism keeps deterministic coverage in the 2038-clock test below.
   await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Announcements" })).toBeVisible();
-  // The Meetup CTA lives inside the Next Event box; assert it when that box renders.
-  if (await nextEventHeading.isVisible()) {
-    await expect(page.getByRole("link", { name: /See all events on Meetup/i })).toBeVisible();
-  }
   await expect(page.locator('iframe[src*="youtube.com"]')).toBeAttached();
 
   const currentSponsors = page
